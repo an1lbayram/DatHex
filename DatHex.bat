@@ -5,16 +5,127 @@
 :: License: MIT
 :: =============================================
 
-title DatHex v1.3 - by an1lbayram
+title DatHex v1.4 - by an1lbayram
 set "CLI_COLOR=0B"
 color %CLI_COLOR%
-setlocal EnableDelayedExpansion
+chcp 65001 >nul
+setlocal enabledelayedexpansion
+
+:: Language selection
+set "LANG=en"
+cls
+echo  ******************************************************
+echo                       DatHex v1.4
+echo                    - by an1lbayram -
+echo  ******************************************************
+echo.
+echo  Lütfen dil seçiminizi yapın / Please select your language (1-2)
+echo   [1] English / İngilizce
+echo   [2] Türkçe / Turkish
+echo.
+set /p LANG_CHOICE="Seçim / Choice (1-2): "
+if "%LANG_CHOICE%"=="2" set "LANG=tr"
+
+:: Define localized strings
+if /i "%LANG%"=="en" (
+    set "MSG_NO_INTERNET=[ERROR] No internet connection detected!"
+    set "MSG_CONNECT_INTERNET=[!] Please connect to the internet to perform upgrades."
+    set "MSG_RUN_ADMIN=[ERROR] Please run as Administrator!"
+    set "MSG_WINGET_NOT_FOUND=[X] Winget not found. Opening installer..."
+    set "MSG_INSTALL_WINGET=[!] Please install Winget and then re-run this tool."
+    set "MENU_HEADER=MAIN MENU"
+    set "MENU_OPT1=[1] Upgrade ALL applications"
+    set "MENU_OPT2=[2] List upgradable apps"
+    set "MENU_OPT3=[3] Change CLI color"
+    set "MENU_OPT4=[4] Exclude applications from upgrade"
+    set "MENU_OPT5=[5] Exit"
+    set "PROMPT_SELECT=Select option (1-5): "
+    set "MSG_INVALID_SELECT=[!] Invalid selection. Please enter 1, 2, 3, 4, or 5."
+    set "COLOR_TITLE=Available CLI color codes:"
+    set "COLOR_PROMPT=Enter new color code (or M to return to Main Menu): "
+    set "COLOR_PRESET_NOTE=Format: [Background][Foreground] (e.g. 0A for black bg, light green text)"
+    set "COLOR_PRESETS=Presets:"
+    set "COLOR_BACK_MENU=Main"
+    set "COLOR_NUM_INVALID_PRESET=[!] Please select from the preset numbers 1-30 above."
+    set "COLOR_NUM_RANGE_INVALID=[!] Invalid number! Please enter a number between 1 and 30."
+    set "COLOR_CODE_INVALID=[!] Invalid color code! Please enter a number between 1-30 or a valid hex code."
+    set "COLOR_CHANGED=[i] CLI color changed to"
+    set "UPGRADE_WILL=[i] These applications will be upgraded:"
+    set "PROMPT_CONFIRM_UPGRADE=Do you want to continue with the upgrade? (Y/N): "
+    set "MSG_YN_INVALID=[!] Invalid input! Please press Y or N."
+    set "UPGRADE_STARTING=[~] Starting upgrades... (Please wait)"
+    set "UPGRADE_FAILED=[X] Upgrade failed! Possible reasons:"
+    set "UPGRADE_FAILED_REASONS=- System requires reboot^&echo - Network issues^&echo - Conflicting apps"
+    set "UPGRADE_DONE=[✓] All apps upgraded successfully!"
+    set "UPGRADE_RESTART_INFO=[i] Some changes may require system restart."
+    set "LISTING_FETCH=[i] Fetching upgradable applications..."
+    set "NO_UPGRADES=[i] No upgradable applications found."
+    set "EXCLUDE_INSTR1=[i] Enter the numbers of the applications you want to EXCLUDE from upgrade."
+    set "EXCLUDE_INSTR2=[i] Separate multiple numbers with spaces (e.g. 2 5 7)."
+    set "EXCLUDE_INSTR3=[i] Press M to return to Main Menu without making a selection."
+    set "PROMPT_EXCLUDE=Exclude (1-%count%) or M: "
+    set "MSG_EXCLUDE_INVALID=[!] Invalid input! Please enter numbers between 1 and %count%."
+    set "EXCLUDED_LIST=[i] Applications to be EXCLUDED from upgrade:"
+    set "WILL_UPGRADE_LIST=[i] Applications to be UPGRADED:"
+    set "PROMPT_CONFIRM_EXCLUDE=Do you want to proceed with the upgrade? (Y/N/M): "
+    set "MSG_YNM_INVALID=[!] Invalid input! Please press Y, N, or M."
+    set "UPGRADE_EXCL_START=[~] Starting upgrades (excluding selected apps)... (Please wait)"
+    set "UPGRADING_ITEM=[~] Upgrading:"
+    set "UPGRADE_SELECTED_DONE=[✓] Selected apps upgraded successfully!"
+    set "EXITING=[i] Exiting DatHex. Goodbye!"
+) else (
+    set "MSG_NO_INTERNET=[HATA] İnternet bağlantısı bulunamadı!"
+    set "MSG_CONNECT_INTERNET=[!] Lütfen internete bağlanın."
+    set "MSG_RUN_ADMIN=[HATA] Lütfen Yönetici olarak çalıştırın!"
+    set "MSG_WINGET_NOT_FOUND=[X] Winget bulunamadı. Yükleyici açılıyor..."
+    set "MSG_INSTALL_WINGET=[!] Lütfen Winget'i yükleyip aracı tekrar çalıştırın."
+    set "MENU_HEADER=ANA MENÜ"
+    set "MENU_OPT1=[1] Tüm uygulamaları güncelle"
+    set "MENU_OPT2=[2] Güncellenebilir uygulamaları listele"
+    set "MENU_OPT3=[3] CLI rengini değiştir"
+    set "MENU_OPT4=[4] Güncellemeden hariç tut"
+    set "MENU_OPT5=[5] Çıkış"
+    set "PROMPT_SELECT=Seçenek seçin (1-5): "
+    set "MSG_INVALID_SELECT=[!] Geçersiz seçim. Lütfen 1, 2, 3, 4 veya 5 girin."
+    set "COLOR_TITLE=Kullanılabilir CLI renk kodları:"
+    set "COLOR_PROMPT=Yeni renk kodunu girin (Ana Menü için M): "
+    set "COLOR_PRESET_NOTE=Format: [Arkaplan][Yazı] (örn. 0A: siyah arka plan, açık yeşil yazı)"
+    set "COLOR_PRESETS=Hazır ayarlar:"
+    set "COLOR_BACK_MENU=Ana"
+    set "COLOR_NUM_INVALID_PRESET=[!] Lütfen yukarıdaki 1-30 ön ayar numaralarından birini seçin."
+    set "COLOR_NUM_RANGE_INVALID=[!] Geçersiz sayı! 1 ile 30 arasında bir sayı girin."
+    set "COLOR_CODE_INVALID=[!] Geçersiz renk kodu! 1-30 arası sayı veya geçerli hex kodu girin."
+    set "COLOR_CHANGED=[i] CLI rengi değiştirildi:"
+    set "UPGRADE_WILL=[i] Şu uygulamalar güncellenecek:"
+    set "PROMPT_CONFIRM_UPGRADE=Güncellemeye devam edilsin mi? (E/H): "
+    set "MSG_YN_INVALID=[!] Geçersiz giriş! Lütfen E veya H tuşlayın."
+    set "UPGRADE_STARTING=[~] Güncellemeler başlatılıyor... (Lütfen bekleyin)"
+    set "UPGRADE_FAILED=[X] Güncelleme başarısız! Muhtemel nedenler:"
+    set "UPGRADE_FAILED_REASONS=- Sistem yeniden başlatma gerekiyor^&echo - Ağ sorunları^&echo - Çelişen uygulamalar"
+    set "UPGRADE_DONE=[✓] Tüm uygulamalar başarıyla güncellendi!"
+    set "UPGRADE_RESTART_INFO=[i] Bazı değişiklikler için sistem yeniden başlatma gerekebilir."
+    set "LISTING_FETCH=[i] Güncellenebilir uygulamalar getiriliyor..."
+    set "NO_UPGRADES=[i] Güncellenebilir uygulama bulunamadı."
+    set "EXCLUDE_INSTR1=[i] Güncellemeden hariç tutmak istediğiniz uygulamaların numaralarını girin."
+    set "EXCLUDE_INSTR2=[i] Birden fazla numarayı boşlukla ayırın (örn. 2 5 7)."
+    set "EXCLUDE_INSTR3=[i] Seçim yapmadan Ana Menü'ye dönmek için M tuşlayın."
+    set "PROMPT_EXCLUDE=Hariç tutulacak (1-%count%) veya M: "
+    set "MSG_EXCLUDE_INVALID=[!] Geçersiz giriş! Lütfen 1 ile %count% arasında sayılar girin."
+    set "EXCLUDED_LIST=[i] Güncellemeden hariç tutulacak uygulamalar:"
+    set "WILL_UPGRADE_LIST=[i] Güncellenecek uygulamalar:"
+    set "PROMPT_CONFIRM_EXCLUDE=İşleme devam edilsin mi? (E/H/M): "
+    set "MSG_YNM_INVALID=[!] Geçersiz giriş! Lütfen E, H veya M tuşlayın."
+    set "UPGRADE_EXCL_START=[~] Güncellemeler başlıyor (seçili uygulamalar hariç)... (Lütfen bekleyin)"
+    set "UPGRADING_ITEM=[~] Güncelleniyor:"
+    set "UPGRADE_SELECTED_DONE=[✓] Seçili uygulamalar başarıyla güncellendi!"
+    set "EXITING=[i] DatHex'ten çıkılıyor. Hoşça kalın!"
+)
 
 :: Internet connection check
 ping -n 2 8.8.8.8 >nul 2>&1
 if errorlevel 1 (
-    echo [ERROR] No internet connection detected!
-    echo [!] Please connect to the internet to perform upgrades.
+    echo %MSG_NO_INTERNET%
+    echo %MSG_CONNECT_INTERNET%
     timeout /t 5 >nul
     goto exit_script
 )
@@ -22,16 +133,16 @@ if errorlevel 1 (
 :: Admin check
 NET SESSION >nul 2>&1
 if %errorLevel% neq 0 (
-    echo [ERROR] Please run as Administrator!
+    echo %MSG_RUN_ADMIN%
     timeout /t 5 >nul
     exit /b 1
 )
 
 :: Winget check
 where winget >nul 2>&1 || (
-    echo [X] Winget not found. Opening installer...
+    echo %MSG_WINGET_NOT_FOUND%
     start ms-appinstaller:?source=https://aka.ms/getwinget
-    echo [!] Please install Winget and then re-run this tool.
+    echo %MSG_INSTALL_WINGET%
     pause
     exit /b 1
 )
@@ -40,21 +151,21 @@ where winget >nul 2>&1 || (
 :menu
 cls
 color !CLI_COLOR!
-echo  ******************************************************        
-echo                     DatHex v1.3
-echo                  - by an1lbayram -                    
 echo  ******************************************************
-echo                      MAIN MENU                     
+echo                       DatHex v1.4
+echo                    - by an1lbayram -
+echo  ******************************************************
+echo                        %MENU_HEADER%                     
 echo  ******************************************************
 echo.
 
-echo   [1] Upgrade ALL applications
-echo   [2] List upgradable apps
-echo   [3] Change CLI color
-echo   [4] Exclude applications from upgrade
-echo   [5] Exit
+echo   %MENU_OPT1%
+echo   %MENU_OPT2%
+echo   %MENU_OPT3%
+echo   %MENU_OPT4%
+echo   %MENU_OPT5%
 echo.
-set /p choice="Select option (1-5): "
+set /p choice="%PROMPT_SELECT%"
 
 if "%choice%"=="1" goto upgrade_all
 if "%choice%"=="2" goto list_apps
@@ -63,14 +174,14 @@ if "%choice%"=="4" goto exclude_apps
 if "%choice%"=="5" goto exit_script
 
 echo.
-echo [!] Invalid selection. Please enter 1, 2, 3, 4, or 5.
+echo %MSG_INVALID_SELECT%
 timeout /t 2 >nul
 goto menu
 
 :change_color
 cls
 echo.
-echo  Available CLI color codes:
+echo  %COLOR_TITLE%
 echo  0 = Black   8 = Gray
 echo  1 = Blue    9 = Light Blue
 echo  2 = Green   A = Light Green
@@ -80,10 +191,10 @@ echo  5 = Purple  D = Light Purple
 echo  6 = Yellow  E = Light Yellow
 echo  7 = White   F = Bright White
 echo.
-echo  Format: [Background][Foreground] (e.g. 0A for black bg, light green text)
+echo  %COLOR_PRESET_NOTE%
 echo.
-echo  Presets:
-echo [1] Main (0B)                      [16] Green on White (2F)
+echo  %COLOR_PRESETS%
+echo [1] %COLOR_BACK_MENU% (0B)                      [16] Green on White (2F)
 echo [2] Dark Green (0A)                [17] Aqua on White (3F)
 echo [3] Aqua (03)                      [18] Red on White (4F)
 echo [4] Red (0C)                       [19] Purple on Yellow (5E)
@@ -99,7 +210,7 @@ echo [13] Black on Green (02)           [28] Bright White on Black (F0)
 echo [14] Black on White (07)           [29] Black on Light Purple (0D)
 echo [15] Blue on Light Yellow (1E)     [30] Black on Light Yellow (0E)
 echo.
-set /p newcolor="Enter new color code (or M to return to Main Menu): "
+set /p newcolor="%COLOR_PROMPT%"
 
 if /i "!newcolor!"=="M" goto menu
 if "!newcolor!"=="1" set "newcolor=0B" & goto apply_color
@@ -138,12 +249,12 @@ echo !newcolor!| findstr /r "^[0-9][0-9]*$" >nul
 if !errorlevel! equ 0 (
     if !newcolor! geq 1 if !newcolor! leq 30 (
         echo.
-        echo [!] Please select from the preset numbers 1-30 above.
+        echo %COLOR_NUM_INVALID_PRESET%
         timeout /t 2 >nul
         goto change_color
     ) else (
         echo.
-        echo [!] Invalid number! Please enter a number between 1 and 30.
+        echo %COLOR_NUM_RANGE_INVALID%
         timeout /t 2 >nul
         goto change_color
     )
@@ -160,7 +271,7 @@ if !errorlevel! equ 0 (
 )
 
 echo.
-echo [!] Invalid color code! Please enter a number between 1-30 or a valid hex code.
+echo %COLOR_CODE_INVALID%
 timeout /t 2 >nul
 goto change_color
 
@@ -168,41 +279,46 @@ goto change_color
 set "CLI_COLOR=!newcolor!"
 color !CLI_COLOR!
 echo.
-echo [i] CLI color changed to !CLI_COLOR!.
+echo %COLOR_CHANGED% !CLI_COLOR!.
 timeout /t 1 >nul
 goto menu
 
 :upgrade_all
 echo.
-echo [i] These applications will be upgraded:
+echo %UPGRADE_WILL%
 winget upgrade
 echo.
 
 :confirm_upgrade
-set /p confirm="Do you want to continue with the upgrade? (Y/N): "
-if /i "%confirm%"=="Y" goto start_upgrade
-if /i "%confirm%"=="N" goto menu
+if /i "%LANG%"=="tr" (
+    set "YES_KEY=E"
+    set "NO_KEY=H"
+) else (
+    set "YES_KEY=Y"
+    set "NO_KEY=N"
+)
+set /p confirm="%PROMPT_CONFIRM_UPGRADE%"
+if /i "%confirm%"=="%YES_KEY%" goto start_upgrade
+if /i "%confirm%"=="%NO_KEY%" goto menu
 
 echo.
-echo [!] Invalid input! Please press Y or N.
+echo %MSG_YN_INVALID%
 goto confirm_upgrade
 
 :start_upgrade
 echo.
-echo [~] Starting upgrades... (Please wait)
+echo %UPGRADE_STARTING%
 winget upgrade --all --accept-package-agreements --accept-source-agreements --silent || (
     echo.
-    echo [X] Upgrade failed! Possible reasons:
-    echo - System requires reboot
-    echo - Network issues
-    echo - Conflicting apps
+    echo %UPGRADE_FAILED%
+    echo %UPGRADE_FAILED_REASONS%
     pause
     goto menu
 )
 
 echo.
-echo [✓] All apps upgraded successfully!
-echo [i] Some changes may require system restart.
+echo %UPGRADE_DONE%
+echo %UPGRADE_RESTART_INFO%
 pause
 goto menu
 
@@ -219,7 +335,7 @@ rd /s /q "%TEMP_DIR%" 2>nul
 mkdir "%TEMP_DIR%" 2>nul
 
 echo.
-echo [i] Fetching upgradable applications...
+echo %LISTING_FETCH%
 
 :: Get upgradable apps and filter output
 >"%TEMP_DIR%\raw_list.txt" winget upgrade
@@ -248,17 +364,17 @@ type "%TEMP_DIR%\numbered_list.txt"
 :: Check if there are upgradable apps
 if %count%==0 (
     echo.
-    echo [i] No upgradable applications found.
+    echo %NO_UPGRADES%
     timeout /t 2 >nul
     rd /s /q "%TEMP_DIR%" 2>nul
     goto menu
 )
 
 echo.
-echo [i] Enter the numbers of the applications you want to EXCLUDE from upgrade.
-echo [i] Separate multiple numbers with spaces (e.g. 2 5 7).
-echo [i] Press M to return to Main Menu without making a selection.
-set /p exclude_nums="Exclude (1-%count%) or M: "
+echo %EXCLUDE_INSTR1%
+echo %EXCLUDE_INSTR2%
+echo %EXCLUDE_INSTR3%
+set /p exclude_nums="%PROMPT_EXCLUDE%"
 
 if /i "%exclude_nums%"=="M" (
     rd /s /q "%TEMP_DIR%" 2>nul
@@ -274,7 +390,7 @@ for %%n in (%exclude_nums%) do (
 )
 if "!valid!"=="0" (
     echo.
-    echo [!] Invalid input! Please enter numbers between 1 and %count%.
+echo %MSG_EXCLUDE_INVALID%
     timeout /t 2 >nul
     rd /s /q "%TEMP_DIR%" 2>nul
     goto exclude_apps
@@ -282,13 +398,13 @@ if "!valid!"=="0" (
 
 :: Show summary
 echo.
-echo [i] Applications to be EXCLUDED from upgrade:
+echo %EXCLUDED_LIST%
 for %%x in (%exclude_nums%) do (
     findstr /b "%%x -" "%TEMP_DIR%\numbered_list.txt"
 )
 
 echo.
-echo [i] Applications to be UPGRADED:
+echo %WILL_UPGRADE_LIST%
 for /L %%i in (1,1,%count%) do (
     set "skip=0"
     for %%x in (%exclude_nums%) do (
@@ -300,25 +416,34 @@ for /L %%i in (1,1,%count%) do (
 )
 
 echo.
-set /p confirm="Do you want to proceed with the upgrade? (Y/N/M): "
-if /i "%confirm%"=="M" (
+if /i "%LANG%"=="tr" (
+    set "YES_KEY=E"
+    set "NO_KEY=H"
+    set "MENU_KEY=M"
+) else (
+    set "YES_KEY=Y"
+    set "NO_KEY=N"
+    set "MENU_KEY=M"
+)
+set /p confirm="%PROMPT_CONFIRM_EXCLUDE%"
+if /i "%confirm%"=="%MENU_KEY%" (
     rd /s /q "%TEMP_DIR%" 2>nul
     goto menu
 )
-if /i "%confirm%"=="N" (
+if /i "%confirm%"=="%NO_KEY%" (
     rd /s /q "%TEMP_DIR%" 2>nul
     goto menu
 )
-if /i "%confirm%"=="Y" goto start_upgrade_exclude
+if /i "%confirm%"=="%YES_KEY%" goto start_upgrade_exclude
 
 echo.
-echo [!] Invalid input! Please press Y, N, or M.
+echo %MSG_YNM_INVALID%
 timeout /t 2 >nul
 goto exclude_apps
 
 :start_upgrade_exclude
 echo.
-echo [~] Starting upgrades (excluding selected apps)... (Please wait)
+echo %UPGRADE_EXCL_START%
 
 :: Upgrade non-excluded apps
 for /L %%i in (1,1,%count%) do (
@@ -328,7 +453,7 @@ for /L %%i in (1,1,%count%) do (
     )
     if !skip! equ 0 (
         set /p app_id=<"%TEMP_DIR%\id_%%i.txt"
-        echo [~] Upgrading: !app_id!
+        echo %UPGRADING_ITEM% !app_id!
         winget upgrade --id "!app_id!" --accept-package-agreements --accept-source-agreements --silent
     )
 )
@@ -337,13 +462,13 @@ for /L %%i in (1,1,%count%) do (
 rd /s /q "%TEMP_DIR%" 2>nul
 
 echo.
-echo [✓] Selected apps upgraded successfully!
-echo [i] Some changes may require system restart.
+echo %UPGRADE_SELECTED_DONE%
+echo %UPGRADE_RESTART_INFO%
 pause
 goto menu
 
 :exit_script
 echo.
-echo [i] Exiting DatHex. Goodbye!
+echo %EXITING%
 timeout /t 5 >nul
 exit
