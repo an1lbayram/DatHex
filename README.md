@@ -1,4 +1,4 @@
-# 🧙‍♀️ DatHex v1.4
+# DatHex v1.4
 
 > **TR:** Windows sistemlerde kurulu tüm uygulamaları `winget` kullanarak güvenli ve sessiz bir şekilde güncelleyen açık kaynak bir batch scripti. Bu sürümle birlikte Türkçe ve İngilizce dil seçenekleri eklenmiştir.  
 > **EN:** An open-source batch script to safely and silently upgrade all installed applications on Windows using `winget`. This version introduces Turkish and English language options.
