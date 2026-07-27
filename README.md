@@ -1,95 +1,83 @@
-# DatHex v1.4
+# ⚡ DatHex v1.4 - Application Updater for Windows
 
-> **TR:** Windows sistemlerde kurulu tüm uygulamaları `winget` kullanarak güvenli ve sessiz bir şekilde güncelleyen açık kaynak bir batch scripti. Bu sürümle birlikte Türkçe ve İngilizce dil seçenekleri eklenmiştir.  
-> **EN:** An open-source batch script to safely and silently upgrade all installed applications on Windows using `winget`. This version introduces Turkish and English language options.
+![Windows](https://img.shields.io/badge/OS-Windows%2010%20%7C%2011-blue?logo=windows)
+![Winget](https://img.shields.io/badge/Package%20Manager-Winget-0078D4)
+![License](https://img.shields.io/badge/License-MIT-green)
 
----
+Windows sistemlerinde yüklü olan tüm uygulamaları `winget` paket yöneticisini kullanarak güvenli, hızlı ve tek tıkla güncelleyen açık kaynaklı batch (.bat) aracı.
 
-## 🚀 Özellikler / Features
-
-| TR | EN |
-|---|---|
-| ✅ Tüm uygulamaları tek komutla güncelleme | Upgrade all installed applications with a single command |
-| 🔒 Yönetici yetkisi gereksinimi ve kontrolü | Requires administrator privileges and checks for them |
-| 🌐 İnternet bağlantısı kontrolü | Verifies active internet connection |
-| 🔍 Winget araç kontrolü ve eksikse yönlendirme | Checks if `winget` is installed and guides installation if missing |
-| 📋 Güncellenebilir uygulamaları listeleme | Lists applications that have available updates |
-| ☁️ Sessiz güncelleme desteği (`--silent`) | Supports silent update mode (`--silent`) |
-| 🎨 CLI renklerini değiştirme ve kullanıcı dostu menü | Customizable CLI colors with a clear, user-friendly menu |
-| ❌ Belirli uygulamaları hariç tutma seçeneği | Option to exclude specific applications from being updated |
-| 🌍 TR/EN dil desteği | TR/EN language support added in v1.4 |
+> 🔹 Türkçe ve İngilizce (TR/EN) dil desteği sunar.
 
 ---
 
-## 🛠️ Gereksinimler / Requirements
+## ✨ Özellikler
 
-**TR:**  
-- Windows 10 veya 11  
-- [Winget](https://learn.microsoft.com/en-us/windows/package-manager/winget/)  
-- Yönetici izni 
-
-**EN:**  
-- Windows 10 or 11  
-- [Winget](https://learn.microsoft.com/en-us/windows/package-manager/winget/)  
-- Administrator permission
-
----
-
-## ⚙️ Kullanım / Usage
-
-**TR:**  
-
-1. Bu depoyu indirin veya `DatHex.bat` dosyasını kopyalayın.  
-2. Dosyaya sağ tıklayın → **Yönetici olarak çalıştır**.
-3. Başlangıçta dil seçeneğini (Türkçe / English) belirleyin.
-4. Menüden bir seçenek seçin:  
-   - `[1]` Tüm uygulamaları güncelle  
-   - `[2]` Güncellenebilir uygulamaları listele  
-   - `[3]` CLI rengini değiştir  
-   - `[4]` Belirli uygulamaları hariç tut  
-   - `[5]` Çıkış  
-
-**EN:**  
-
-1. Download this repository or copy the `DatHex.bat` file.  
-2. Right-click → **Run as Administrator**.
-3. Choose your preferred language (Türkçe / English). 
-4. Choose an option from the menu:  
-   - `[1]` Upgrade all installed applications  
-   - `[2]` List applications with available updates  
-   - `[3]` Change CLI color  
-   - `[4]` Exclude specific applications from update  
-   - `[5]` Exit  
+- 🚀 **Tek Komutla Güncelleme:** Tüm uygulamaları tek bir dokunuşla güncelleyin.
+- 🔒 **Güvenli Yönetici Kontrolü:** Yönetici yetkisi gerektiğini otomatik algılar ve uyarır.
+- 🌐 **Bağlantı Denetimi:** Aktif internet bağlantısını kontrol eder.
+- 🔍 **Winget Otomatik Kontrol:** Sistemde `winget` kurulu değilse indirme yönergelerini sunar.
+- 📋 **Güncellenebilir Liste:** Hangi uygulamaların yeni sürümü olduğunu anında listeler.
+- ☁️ **Sessiz Mod (`--silent`):** Güncellemeleri arka planda kullanıcıyı rahatsız etmeden yapar.
+- 🎨 **Özelleştirilebilir Tema:** CLI renklerini dilediğiniz gibi değiştirin.
+- ❌ **Uygulama Hariç Tutma:** Güncellenmesini istemediğiniz özel programları listeden muaf tutun.
+- 🌍 **TR / EN Dil Desteği:** Türkçe ve İngilizce dilleri arasında kolay seçim.
 
 ---
 
-## 📌 Notlar / Notes
+## 💻 Sistem Gereksinimleri
 
-**TR:**  
-- `winget` aracının sisteminizde kurulu olduğundan emin olun.  
-- İnternet bağlantısı olmadan güncelleme yapılamaz.  
-- CLI renkleri menü üzerinden değiştirilebilir.  
-- Hariç tutulacak uygulamaları seçerek yalnızca gerekli uygulamaları güncelleyebilirsiniz.
-- v1.4 sürümüyle birlikte çoklu dil desteği eklenmiştir.
-
-**EN:**  
-- Ensure `winget` is installed on your system.  
-- Updates require an active internet connection.  
-- CLI colors can be customized from the menu.  
-- You can exclude specific applications to update only the desired ones.
-- Version 1.4 introduces multi-language support (TR/EN).
+1. **Windows 10 veya Windows 11**
+2. **Winget (Windows Paket Yöneticisi):** Windows 10/11 sistemlerde varsayılan olarak yüklü gelir. (Yüklü değilse [App Installer](https://apps.microsoft.com/detail/9nblggh4nns1) üzerinden edinebilirsiniz).
+3. **Yönetici Yetkisi:** Sistem paketlerini güncellemek için gereklidir.
 
 ---
 
-## 📄 Lisans / License
+## 🚀 Kurulum ve Çalıştırma
 
-**TR:** Bu proje [MIT Lisansı](./LICENSE) ile lisanslanmıştır.  
-**EN:** This project is licensed under the [MIT License](./LICENSE).
+### ⚡ Tek Satırda Kurulum ve Çalıştırma (Hızlı Başlangıç)
+
+PowerShell pencerenizi **Yönetici Olarak** açıp aşağıdaki komutu yapıştırın:
+
+```powershell
+git clone https://github.com/an1lbayram/DatHex.git; cd DatHex; Start-Process DatHex.bat -Verb RunAs
+```
+
+*(Git kurulu değilse, doğrudan bat dosyasını indirip çalıştırabilirsiniz):*
+```powershell
+Invoke-WebRequest -Uri "https://raw.githubusercontent.com/an1lbayram/DatHex/main/DatHex.bat" -OutFile "DatHex.bat"; Start-Process DatHex.bat -Verb RunAs
+```
 
 ---
 
-## ✨ Geliştirici / Developer
+### 📋 Adım Adım Kurulum (Hiç Bilmeyenler İçin)
 
-**by [an1lbayram](https://github.com/an1lbayram)**
+#### 1️⃣ Projeyi İndirin
+- [GitHub Deposu](https://github.com/an1lbayram/DatHex) sayfasından yeşil **Code** butonuna tıklayıp **Download ZIP** deyin.
+- İndirilen ZIP dosyasını klasöre çıkartın.
+*(Veya terminalden `git clone https://github.com/an1lbayram/DatHex.git` yazın).*
 
+#### 2️⃣ Klasöre Geçin
+Dosyaları çıkarttığınız klasörü açın. İçinde `DatHex.bat` dosyasını göreceksiniz.
 
+#### 3️⃣ Yönetici Olarak Çalıştırın
+- `DatHex.bat` dosyasına **sağ tıklayın**.
+- **"Yönetici olarak çalıştır"** (Run as Administrator) seçeneğine tıklayın.
+- Çıkan Windows onay penceresine **Evet** deyin.
+
+#### 4️⃣ Dili Seçin ve Kullanmaya Başlayın
+Uygulama açıldığında:
+1. Dil tercihinizi seçin (`1` - Türkçe, `2` - English).
+2. Menüden yapmak istediğiniz işlemi seçin:
+   - `[1]` Tüm uygulamaları güncelle
+   - `[2]` Güncellenebilir uygulamaları listele
+   - `[3]` CLI rengini değiştir
+   - `[4]` Belirli uygulamaları hariç tut
+   - `[5]` Çıkış
+
+---
+
+## 📄 Lisans
+
+Bu proje [MIT Lisansı](LICENSE) ile lisanslanmıştır.
+
+**Geliştirici:** [Anıl Bayram](https://github.com/an1lbayram)
