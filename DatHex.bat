@@ -63,8 +63,8 @@ if /i "%LANG%"=="en" (
     set "EXCLUDE_INSTR1=[i] Enter the numbers of the applications you want to EXCLUDE from upgrade."
     set "EXCLUDE_INSTR2=[i] Separate multiple numbers with spaces (e.g. 2 5 7)."
     set "EXCLUDE_INSTR3=[i] Press M to return to Main Menu without making a selection."
-    set "PROMPT_EXCLUDE=Exclude (1-%count%) or M: "
-    set "MSG_EXCLUDE_INVALID=[!] Invalid input! Please enter numbers between 1 and %count%."
+    set "PROMPT_EXCLUDE=Exclude (1-!count!) or M: "
+    set "MSG_EXCLUDE_INVALID=[!] Invalid input! Please enter numbers between 1 and !count!."
     set "EXCLUDED_LIST=[i] Applications to be EXCLUDED from upgrade:"
     set "WILL_UPGRADE_LIST=[i] Applications to be UPGRADED:"
     set "PROMPT_CONFIRM_EXCLUDE=Do you want to proceed with the upgrade? (Y/N/M): "
@@ -109,8 +109,8 @@ if /i "%LANG%"=="en" (
     set "EXCLUDE_INSTR1=[i] Güncellemeden hariç tutmak istediğiniz uygulamaların numaralarını girin."
     set "EXCLUDE_INSTR2=[i] Birden fazla numarayı boşlukla ayırın (örn. 2 5 7)."
     set "EXCLUDE_INSTR3=[i] Seçim yapmadan Ana Menü'ye dönmek için M tuşlayın."
-    set "PROMPT_EXCLUDE=Hariç tutulacak (1-%count%) veya M: "
-    set "MSG_EXCLUDE_INVALID=[!] Geçersiz giriş! Lütfen 1 ile %count% arasında sayılar girin."
+    set "PROMPT_EXCLUDE=Hariç tutulacak (1-!count!) veya M: "
+    set "MSG_EXCLUDE_INVALID=[!] Geçersiz giriş! Lütfen 1 ile !count! arasında sayılar girin."
     set "EXCLUDED_LIST=[i] Güncellemeden hariç tutulacak uygulamalar:"
     set "WILL_UPGRADE_LIST=[i] Güncellenecek uygulamalar:"
     set "PROMPT_CONFIRM_EXCLUDE=İşleme devam edilsin mi? (E/H/M): "
@@ -205,10 +205,10 @@ echo [8] White on Blue (1F)             [23] Light Blue on Black (90)
 echo [9] Black on White (F0)            [24] Light Green on Black (A0)
 echo [10] Light Blue (09)               [25] Light Aqua on Black (B0)
 echo [11] Bright White (0F)             [26] Light Purple on Black (D0)
-echo [12] Black on Light Yellow (E0)    [27] Light Yellow on Black (E0)
-echo [13] Black on Green (02)           [28] Bright White on Black (F0)
-echo [14] Black on White (07)           [29] Black on Light Purple (0D)
-echo [15] Blue on Light Yellow (1E)     [30] Black on Light Yellow (0E)
+echo [12] Black on Light Yellow (E0)    [27] Blue on Bright White (F1)
+echo [13] Black on Green (02)           [28] Light Red on Bright White (FC)
+echo [14] Black on White (07)           [29] Light Purple on Yellow (6D)
+echo [15] Blue on Light Yellow (1E)     [30] Light Yellow on Red (4E)
 echo.
 set /p newcolor="%COLOR_PROMPT%"
 
@@ -239,10 +239,10 @@ if "!newcolor!"=="23" set "newcolor=90" & goto apply_color
 if "!newcolor!"=="24" set "newcolor=A0" & goto apply_color
 if "!newcolor!"=="25" set "newcolor=B0" & goto apply_color
 if "!newcolor!"=="26" set "newcolor=D0" & goto apply_color
-if "!newcolor!"=="27" set "newcolor=E0" & goto apply_color
-if "!newcolor!"=="28" set "newcolor=F0" & goto apply_color
-if "!newcolor!"=="29" set "newcolor=0D" & goto apply_color
-if "!newcolor!"=="30" set "newcolor=0E" & goto apply_color
+if "!newcolor!"=="27" set "newcolor=F1" & goto apply_color
+if "!newcolor!"=="28" set "newcolor=FC" & goto apply_color
+if "!newcolor!"=="29" set "newcolor=6D" & goto apply_color
+if "!newcolor!"=="30" set "newcolor=4E" & goto apply_color
 
 REM Numeric range check
 echo !newcolor!| findstr /r "^[0-9][0-9]*$" >nul
@@ -370,6 +370,18 @@ if %count%==0 (
     goto menu
 )
 
+:: Recompute count-dependent prompts now that !count! is known.
+:: (PROMPT_EXCLUDE / MSG_EXCLUDE_INVALID were originally defined in the
+:: language block above before "count" existed, so !count! must be
+:: re-resolved here, after the value is actually known.)
+if /i "%LANG%"=="en" (
+    set "PROMPT_EXCLUDE=Exclude (1-!count!) or M: "
+    set "MSG_EXCLUDE_INVALID=[!] Invalid input! Please enter numbers between 1 and !count!."
+) else (
+    set "PROMPT_EXCLUDE=Hariç tutulacak (1-!count!) veya M: "
+    set "MSG_EXCLUDE_INVALID=[!] Geçersiz giriş! Lütfen 1 ile !count! arasında sayılar girin."
+)
+
 echo.
 echo %EXCLUDE_INSTR1%
 echo %EXCLUDE_INSTR2%
@@ -379,6 +391,19 @@ set /p exclude_nums="%PROMPT_EXCLUDE%"
 if /i "%exclude_nums%"=="M" (
     rd /s /q "%TEMP_DIR%" 2>nul
     goto menu
+)
+
+:: Sanitize raw input FIRST - only digits, spaces and commas are allowed.
+:: This must happen before !exclude_nums! is ever expanded inside any
+:: `for %%n in (%exclude_nums%)` below, to prevent command injection via
+:: metacharacters such as & | ( ) ^ etc.
+echo !exclude_nums!| findstr /r "^[0-9, ]*$" >nul
+if not !errorlevel! equ 0 (
+    echo.
+    echo %MSG_EXCLUDE_INVALID%
+    timeout /t 2 >nul
+    rd /s /q "%TEMP_DIR%" 2>nul
+    goto exclude_apps
 )
 
 :: Validate input
