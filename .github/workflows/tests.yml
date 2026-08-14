@@ -1,0 +1,44 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  static-tests:
+    name: Pester static/security/unit tests
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run Pester test suite
+        shell: pwsh
+        run: |
+          Install-Module -Name Pester -MinimumVersion 5.5.0 -Force -SkipPublisherCheck -Scope CurrentUser
+          Import-Module Pester -MinimumVersion 5.5.0
+
+          $config = New-PesterConfiguration
+          $config.Run.Path = './tests/DatHex.Tests.ps1'
+          $config.Run.Exit = $true
+          $config.Output.Verbosity = 'Detailed'
+          $config.TestResult.Enabled = $true
+          $config.TestResult.OutputFormat = 'NUnitXml'
+          $config.TestResult.OutputPath = 'testResults.xml'
+
+          Invoke-Pester -Configuration $config
+          # Note: DatHex.E2E.Tests.ps1 is intentionally excluded here -- it
+          # launches DatHex.bat for real (interactive stdin loop) and needs
+          # Administrator + winget + internet, none of which are guaranteed
+          # on hosted runners. It's meant for manual local runs. Driving the
+          # real interactive loop with empty/closed stdin in CI risks an
+          # infinite retry loop on the menu prompt, so it is deliberately
+          # not attempted here.
+
+      - name: Publish test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pester-test-results
+          path: testResults.xml
