@@ -47,10 +47,11 @@ Describe 'Code Quality Testing' {
     }
 
     It 'has no CRLF/LF mix that would break label parsing (single line-ending style)' {
-        $raw = Get-Content -Path $script:BatPath -Raw -Encoding Byte
         # Not asserting a specific style, just that CR always precedes LF (no stray bare LF).
-        $text = [System.Text.Encoding]::UTF8.GetString($raw)
-        ($text -replace "`r`n", '') -match "`n" | Should -BeFalse
+        # Reuses $script:BatContent (Get-Content -Raw) so this works the same under both
+        # Windows PowerShell 5.1 and PowerShell 7/pwsh (the -Encoding Byte parameter used
+        # by an earlier version of this test only exists in 5.1, not pwsh).
+        ($script:BatContent -replace "`r`n", '') -match "`n" | Should -BeFalse
     }
 
     It 'uses UTF-8 codepage (chcp 65001) given non-ASCII output (checkmarks, Turkish chars)' {
