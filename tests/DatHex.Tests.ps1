@@ -61,15 +61,14 @@ Describe 'Code Quality Testing' {
 
 Describe 'Security Testing' {
 
-    It 'sanitizes exclude_nums with an allow-list regex before any unquoted expansion in a for loop (command-injection guard)' {
+    It 'sanitizes exclude_nums before tokenized delayed expansion in the for loops (command-injection guard)' {
         $sanitizeLine = ($script:BatLines | Select-String -Pattern 'findstr /r "\^\[0-9, \]\*\$"' | Select-Object -First 1).LineNumber
-        # Exclude the explanatory comment line (starts with "::") that also mentions this for-loop shape.
-        $forLoopLine  = ($script:BatLines | Select-String -Pattern 'for %%n in \(%exclude_nums%\)' |
-            Where-Object { $_.Line.TrimStart() -notmatch '^::' } | Select-Object -First 1).LineNumber
+        $forLoopLine = ($script:BatLines | Select-String -Pattern 'for /f "tokens=1-99 delims= ," %%n in \("!exclude_nums:,= !"\) do' |
+            Select-Object -First 1).LineNumber
 
         $sanitizeLine | Should -Not -BeNullOrEmpty -Because 'the allow-list guard (regression from cfff12f) must exist'
-        $forLoopLine  | Should -Not -BeNullOrEmpty
-        $sanitizeLine | Should -BeLessThan $forLoopLine -Because 'untrusted input must be validated before it is ever expanded unquoted'
+        $forLoopLine | Should -Not -BeNullOrEmpty -Because 'exclude values must be parsed only by the tokenized delayed-expansion loops'
+        $sanitizeLine | Should -BeLessThan $forLoopLine -Because 'untrusted input must be validated before it is tokenized'
     }
 
     It 'the exclude_nums allow-list regex rejects shell metacharacters' {
@@ -134,7 +133,7 @@ Describe 'Unit Testing (regex / logic units)' {
     }
 
     It 'all 30 color presets map to unique, well-formed two-digit hex codes (regression for cfff12f)' {
-        $presetLines = $script:BatLines | Select-String -Pattern 'if "!newcolor!"=="(\d+)" set "newcolor=([0-9A-Fa-f]{2})" & goto apply_color'
+        $presetLines = $script:BatLines | Select-String -Pattern 'if "!newcolor!"=="(\d+)" \(set "newcolor=([0-9A-Fa-f]{2})" & goto apply_color\)'
         $presetLines.Count | Should -Be 30 -Because 'presets 1-30 must each have an explicit mapping'
 
         $map = @{}
@@ -155,6 +154,31 @@ Describe 'Functional QA (static contract checks)' {
     It 'exposes exactly the 5 documented main-menu options' {
         1..5 | ForEach-Object {
             $script:BatContent | Should -Match "MENU_OPT$_="
+        }
+    }
+
+    It 'rejects unsupported language choices and returns to the language prompt' {
+        $script:BatContent | Should -Match '(?s):lang_select.*set /p LANG_CHOICE=.*if "!LANG_CHOICE!"=="1".*if "!LANG_CHOICE!"=="2".*Invalid selection! Please enter 1 or 2.*goto lang_select'
+    }
+
+    It 'creates a unique temporary directory with bounded retries and localized failure text' {
+        $script:BatContent | Should -Match 'set "TEMP_DIR=%TEMP%\\DatHex_%RANDOM%_%RANDOM%"'
+        $script:BatContent | Should -Match 'TEMP_DIR_ATTEMPTS! gtr 20'
+        $script:BatContent | Should -Match 'md "%TEMP_DIR%" \|\| goto make_temp_dir'
+        $script:BatContent | Should -Match 'MSG_TEMP_DIR_FAILED='
+        $script:BatContent | Should -Not -Match 'set "TEMP_DIR=%TEMP%\\winget_temp"'
+    }
+
+    It 'processes excluded numbers only after allow-list validation using tokenized delayed expansion' {
+        $sanitizeLine = ($script:BatLines | Select-String -Pattern 'echo !exclude_nums!\\| findstr /r "\^\[0-9, \]\*\$"' | Select-Object -First 1).LineNumber
+        $tokenizedLoops = $script:BatLines | Select-String -Pattern 'for /f "tokens=1-99 delims= ," %%[nx] in \("!exclude_nums:,= !"\) do'
+        $unsafeLoops = $script:BatLines | Select-String -Pattern 'for %%[nx] in \(%exclude_nums%\)'
+
+        $sanitizeLine | Should -Not -BeNullOrEmpty
+        $tokenizedLoops.Count | Should -Be 4
+        $unsafeLoops | Should -BeNullOrEmpty
+        foreach ($loop in $tokenizedLoops) {
+            $loop.LineNumber | Should -BeGreaterThan $sanitizeLine
         }
     }
 

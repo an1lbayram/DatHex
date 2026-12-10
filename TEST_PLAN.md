@@ -9,11 +9,11 @@ the closest real equivalent is.
 Automated coverage lives in:
 - `tests/DatHex.Tests.ps1` — static/security/unit/code-quality/dependency
   tests (Pester 5). Safe to run anywhere, no side effects, no elevation
-  required. **25 tests, currently all passing.**
+  required. **28 tests.**
 - `tests/DatHex.E2E.Tests.ps1` — opt-in live smoke test (Pester 5, tagged
   `E2E`). Launches the real `DatHex.bat` and exercises the language-select
-  → Exit path only. Requires an elevated shell, `winget`, and internet;
-  auto-skips otherwise.
+  → Exit path, including invalid-language retry. Asserts clean process exit.
+  Requires an elevated shell, `winget`, and internet; auto-skips otherwise.
 - `.github/workflows/tests.yml` — runs the static suite on every push/PR.
 
 ---
@@ -24,11 +24,14 @@ Automated coverage lives in:
 language switching, and the exclude flow.
 
 - Automated (`DatHex.Tests.ps1`, `Describe 'Functional QA'`): all 5 menu
-  options are defined; EN/TR localization key sets match 1:1; the
-  `PROMPT_EXCLUDE`/`MSG_EXCLUDE_INVALID` delayed-expansion regression is
-  covered; temp-dir cleanup on every exit path out of the exclude flow.
+  options are defined; invalid language selections retry; EN/TR localization
+  key sets match 1:1; the `PROMPT_EXCLUDE`/`MSG_EXCLUDE_INVALID`
+  delayed-expansion regression is covered; temp-dir cleanup on every exit
+  path out of the exclude flow. Temporary directories use unique names,
+  bounded creation retries, and a localized failure message.
 - Manual checklist (run `DatHex.bat` as Administrator):
   1. Language prompt shows both `1) English` and `2) Türkçe`; both routes work.
+     Invalid choices should show an error and re-prompt before accepting `1` or `2`.
   2. `[1] Upgrade ALL` lists `winget upgrade` output, asks Y/N (or E/H),
      `N`/`H` returns to menu without upgrading.
   3. `[2] List upgradable apps` shows the same list winget itself reports,
@@ -38,8 +41,9 @@ language switching, and the exclude flow.
      (e.g. `99`, `ZZ`) is rejected with a clear message and re-prompts.
   5. `[4] Exclude applications` — excluding a subset upgrades the rest
      only; excluding `M`/all-numbers/out-of-range input is handled per the
-     validation messages; the temp folder under `%TEMP%\winget_temp` is
-     gone after every path out of this menu.
+     validation messages; the unique `DatHex_*` temp folder is gone after
+     every path out of this menu, and no shared/pre-existing temp path is
+     removed.
   6. `[5] Exit` closes cleanly with the goodbye message.
 
 ## 2. Unit Testing
@@ -84,10 +88,12 @@ codepage).
 
 **Applies.** `tests/DatHex.E2E.Tests.ps1` (Pester, tag `E2E`, opt-in) spawns
 the real `DatHex.bat` as a child process, feeds it stdin (`1`/`2` then
-`5`), and asserts on stdout for both language paths. It deliberately never
-drives option `1` or `4` (real upgrade paths) — those stay manual, run on a
-disposable VM/sandbox, never a machine with software you care about,
-since a failed/interrupted `winget upgrade --all` is not easily undone.
+`5`, plus an invalid language selection followed by `1`/`5`), and asserts
+on stdout and exit code for both language paths and the retry path. It
+deliberately never drives option `1` or `4` (real upgrade paths) — those
+stay manual, run on a disposable VM/sandbox, never a machine with software
+you care about, since a failed/interrupted `winget upgrade --all` is not
+easily undone.
 
 Run locally (from an elevated PowerShell, with `winget` + internet):
 ```powershell
@@ -105,12 +111,11 @@ hole in the "exclude applications" flow.
 
 `DatHex.Tests.ps1 → Describe 'Security Testing'` covers:
 - The `exclude_nums` user input is validated against an allow-list regex
-  (`^[0-9, ]*$`) **before** it is ever expanded unquoted inside a
-  `for %%n in (...)` loop — checked by asserting the sanitize line number
-  is strictly before the first real (non-comment) use of the unsanitized
-  loop. This is the direct fix for the injection bug: before the fix,
-  input like `1 & calc.exe` or `1^&whoami` would have been expanded
-  directly into a command.
+  (`^[0-9, ]*$`) before it is parsed by the `for /f` loops. The test checks
+  the sanitizer precedes the first tokenized delayed-expansion loop and that
+  no old unquoted `for %%x in (%exclude_nums%)` loop remains. This guards
+  against command injection from inputs such as `1 & calc.exe` or
+  `1^&whoami`.
 - The allow-list regex itself is exercised against known-bad payloads
   (`&`, `|`, `` ` ``, `$(...)`) to confirm they're rejected and legitimate
   input (`"2 5 7"`, `"1,2,3"`) is accepted.

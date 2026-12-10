@@ -28,7 +28,7 @@ BeforeAll {
     $script:BatPath = Join-Path $PSScriptRoot '..\DatHex.bat'
 
     function Invoke-DatHexSmoke {
-        param([string]$LangChoice = '1')
+        param([string[]]$InputLines = @('1', '5'))
 
         $psi = New-Object System.Diagnostics.ProcessStartInfo
         $psi.FileName = 'cmd.exe'
@@ -41,29 +41,43 @@ BeforeAll {
 
         $proc = [System.Diagnostics.Process]::Start($psi)
         # Language choice, then straight to "Exit" (option 5).
-        $proc.StandardInput.WriteLine($LangChoice)
-        $proc.StandardInput.WriteLine('5')
+        foreach ($line in $InputLines) {
+            $proc.StandardInput.WriteLine($line)
+        }
         $proc.StandardInput.Close()
 
         $stdout = $proc.StandardOutput.ReadToEnd()
         $proc.WaitForExit(30000) | Out-Null
         if (-not $proc.HasExited) { $proc.Kill(); throw 'DatHex.bat did not exit within 30s' }
-        return $stdout
+        return [PSCustomObject]@{
+            StdOut   = $stdout
+            ExitCode = $proc.ExitCode
+        }
     }
 }
 
 Describe 'E2E Testing (live smoke test)' -Tag 'E2E' -Skip:(-not $script:CanRunE2E) {
 
     It 'launches, shows the main menu, and exits cleanly on the English path (1 -> 5)' {
-        $out = Invoke-DatHexSmoke -LangChoice '1'
-        $out | Should -Match 'MAIN MENU'
-        $out | Should -Match 'Exiting DatHex'
+        $result = Invoke-DatHexSmoke -InputLines @('1', '5')
+        $result.StdOut | Should -Match 'MAIN MENU'
+        $result.StdOut | Should -Match 'Exiting DatHex'
+        $result.ExitCode | Should -Be 0
     }
 
     It 'launches, shows the main menu, and exits cleanly on the Turkish path (2 -> 5)' {
-        $out = Invoke-DatHexSmoke -LangChoice '2'
-        $out | Should -Match 'ANA MEN'
-        $out | Should -Match 'çıkılıyor'
+        $result = Invoke-DatHexSmoke -InputLines @('2', '5')
+        $result.StdOut | Should -Match 'ANA MEN'
+        $result.StdOut | Should -Match 'çıkılıyor'
+        $result.ExitCode | Should -Be 0
+    }
+
+    It 'rejects invalid language input and accepts a valid choice on retry' {
+        $result = Invoke-DatHexSmoke -InputLines @('invalid', '1', '5')
+        $result.StdOut | Should -Match 'Invalid selection! Please enter 1 or 2'
+        $result.StdOut | Should -Match 'MAIN MENU'
+        $result.StdOut | Should -Match 'Exiting DatHex'
+        $result.ExitCode | Should -Be 0
     }
 }
 

@@ -13,18 +13,31 @@ setlocal enabledelayedexpansion
 
 :: Language selection
 set "LANG=en"
+:lang_select
 cls
-echo  ******************************************************
-echo                       DatHex v1.4
-echo                    - by an1lbayram -
-echo  ******************************************************
+echo  +----------------------------------------------------+
+echo  ^|                    DatHex v1.4                     ^|
+echo  ^|                 - by an1lbayram -                  ^|
+echo  +----------------------------------------------------+
 echo.
-echo  Lütfen dil seçiminizi yapın / Please select your language (1-2)
+echo  Lütfen dil seçiminizi yapın / Please select a language:
 echo   [1] English / İngilizce
 echo   [2] Türkçe / Turkish
 echo.
 set /p LANG_CHOICE="Seçim / Choice (1-2): "
-if "%LANG_CHOICE%"=="2" set "LANG=tr"
+if "!LANG_CHOICE!"=="1" (
+    set "LANG=en"
+    goto lang_done
+)
+if "!LANG_CHOICE!"=="2" (
+    set "LANG=tr"
+    goto lang_done
+)
+echo.
+echo  [!] Geçersiz seçim! Lütfen 1 veya 2 girin. / Invalid selection! Please enter 1 or 2.
+timeout /t 2 >nul
+goto lang_select
+:lang_done
 
 :: Define localized strings
 if /i "%LANG%"=="en" (
@@ -39,11 +52,11 @@ if /i "%LANG%"=="en" (
     set "MENU_OPT3=[3] Change CLI color"
     set "MENU_OPT4=[4] Exclude applications from upgrade"
     set "MENU_OPT5=[5] Exit"
-    set "PROMPT_SELECT=Select option (1-5): "
+    set "PROMPT_SELECT=Choose a menu option (1-5): "
     set "MSG_INVALID_SELECT=[!] Invalid selection. Please enter 1, 2, 3, 4, or 5."
     set "COLOR_TITLE=Available CLI color codes:"
-    set "COLOR_PROMPT=Enter new color code (or M to return to Main Menu): "
-    set "COLOR_PRESET_NOTE=Format: [Background][Foreground] (e.g. 0A for black bg, light green text)"
+    set "COLOR_PROMPT=Choose preset 1-30, enter a hex code, or M for Main Menu: "
+    set "COLOR_PRESET_NOTE=Code format: [Background][Text] (e.g. 0A = black background, light green text)"
     set "COLOR_PRESETS=Presets:"
     set "COLOR_BACK_MENU=Main"
     set "COLOR_NUM_INVALID_PRESET=[!] Please select from the preset numbers 1-30 above."
@@ -60,6 +73,7 @@ if /i "%LANG%"=="en" (
     set "UPGRADE_RESTART_INFO=[i] Some changes may require system restart."
     set "LISTING_FETCH=[i] Fetching upgradable applications..."
     set "NO_UPGRADES=[i] No upgradable applications found."
+    set "MSG_TEMP_DIR_FAILED=[ERROR] Could not create a temporary working directory. Check disk space/permissions on %TEMP%."
     set "EXCLUDE_INSTR1=[i] Enter the numbers of the applications you want to EXCLUDE from upgrade."
     set "EXCLUDE_INSTR2=[i] Separate multiple numbers with spaces (e.g. 2 5 7)."
     set "EXCLUDE_INSTR3=[i] Press M to return to Main Menu without making a selection."
@@ -85,11 +99,11 @@ if /i "%LANG%"=="en" (
     set "MENU_OPT3=[3] CLI rengini değiştir"
     set "MENU_OPT4=[4] Güncellemeden hariç tut"
     set "MENU_OPT5=[5] Çıkış"
-    set "PROMPT_SELECT=Seçenek seçin (1-5): "
+    set "PROMPT_SELECT=Menü seçeneğini seçin (1-5): "
     set "MSG_INVALID_SELECT=[!] Geçersiz seçim. Lütfen 1, 2, 3, 4 veya 5 girin."
     set "COLOR_TITLE=Kullanılabilir CLI renk kodları:"
-    set "COLOR_PROMPT=Yeni renk kodunu girin (Ana Menü için M): "
-    set "COLOR_PRESET_NOTE=Format: [Arkaplan][Yazı] (örn. 0A: siyah arka plan, açık yeşil yazı)"
+    set "COLOR_PROMPT=1-30 arasından seçin, hex kodu girin veya Ana Menü için M: "
+    set "COLOR_PRESET_NOTE=Kod biçimi: [Arkaplan][Yazı] (örn. 0A = siyah arka plan, açık yeşil yazı)"
     set "COLOR_PRESETS=Hazır ayarlar:"
     set "COLOR_BACK_MENU=Ana"
     set "COLOR_NUM_INVALID_PRESET=[!] Lütfen yukarıdaki 1-30 ön ayar numaralarından birini seçin."
@@ -106,6 +120,7 @@ if /i "%LANG%"=="en" (
     set "UPGRADE_RESTART_INFO=[i] Bazı değişiklikler için sistem yeniden başlatma gerekebilir."
     set "LISTING_FETCH=[i] Güncellenebilir uygulamalar getiriliyor..."
     set "NO_UPGRADES=[i] Güncellenebilir uygulama bulunamadı."
+    set "MSG_TEMP_DIR_FAILED=[HATA] Geçici çalışma dizini oluşturulamadı. %TEMP% için disk alanını/izinleri kontrol edin."
     set "EXCLUDE_INSTR1=[i] Güncellemeden hariç tutmak istediğiniz uygulamaların numaralarını girin."
     set "EXCLUDE_INSTR2=[i] Birden fazla numarayı boşlukla ayırın (örn. 2 5 7)."
     set "EXCLUDE_INSTR3=[i] Seçim yapmadan Ana Menü'ye dönmek için M tuşlayın."
@@ -151,12 +166,12 @@ where winget >nul 2>&1 || (
 :menu
 cls
 color !CLI_COLOR!
-echo  ******************************************************
-echo                       DatHex v1.4
-echo                    - by an1lbayram -
-echo  ******************************************************
-echo                        %MENU_HEADER%                     
-echo  ******************************************************
+echo  +----------------------------------------------------+
+echo  ^|                    DatHex v1.4                     ^|
+echo  ^|                 - by an1lbayram -                  ^|
+echo  +----------------------------------------------------+
+echo  ^|                     %MENU_HEADER%                      ^|
+echo  +----------------------------------------------------+
 echo.
 
 echo   %MENU_OPT1%
@@ -167,11 +182,11 @@ echo   %MENU_OPT5%
 echo.
 set /p choice="%PROMPT_SELECT%"
 
-if "%choice%"=="1" goto upgrade_all
-if "%choice%"=="2" goto list_apps
-if "%choice%"=="3" goto change_color
-if "%choice%"=="4" goto exclude_apps
-if "%choice%"=="5" goto exit_script
+if "!choice!"=="1" goto upgrade_all
+if "!choice!"=="2" goto list_apps
+if "!choice!"=="3" goto change_color
+if "!choice!"=="4" goto exclude_apps
+if "!choice!"=="5" goto exit_script
 
 echo.
 echo %MSG_INVALID_SELECT%
@@ -181,7 +196,9 @@ goto menu
 :change_color
 cls
 echo.
+echo  +----------------------------------------------------+
 echo  %COLOR_TITLE%
+echo  +----------------------------------------------------+
 echo  0 = Black   8 = Gray
 echo  1 = Blue    9 = Light Blue
 echo  2 = Green   A = Light Green
@@ -194,55 +211,59 @@ echo.
 echo  %COLOR_PRESET_NOTE%
 echo.
 echo  %COLOR_PRESETS%
-echo [1] %COLOR_BACK_MENU% (0B)                      [16] Green on White (2F)
-echo [2] Dark Green (0A)                [17] Aqua on White (3F)
-echo [3] Aqua (03)                      [18] Red on White (4F)
-echo [4] Red (0C)                       [19] Purple on Yellow (5E)
-echo [5] Purple (0D)                    [20] Yellow on White (6F)
-echo [6] Yellow (0E)                    [21] White on Light Red (7C)
-echo [7] Gray (08)                      [22] Gray on Black (80)
-echo [8] White on Blue (1F)             [23] Light Blue on Black (90)
-echo [9] Black on White (F0)            [24] Light Green on Black (A0)
-echo [10] Light Blue (09)               [25] Light Aqua on Black (B0)
-echo [11] Bright White (0F)             [26] Light Purple on Black (D0)
-echo [12] Black on Light Yellow (E0)    [27] Blue on Bright White (F1)
-echo [13] Black on Green (02)           [28] Light Red on Bright White (FC)
-echo [14] Black on White (07)           [29] Light Purple on Yellow (6D)
-echo [15] Blue on Light Yellow (1E)     [30] Light Yellow on Red (4E)
+echo  +------+------------------------------+------+------------------------------+
+echo  ^| No.  ^| Preset                       ^| No.  ^| Preset                       ^|
+echo  +------+------------------------------+------+------------------------------+
+echo  ^| 01   ^| Main menu (0B)               ^| 16   ^| Green on White (2F)          ^|
+echo  ^| 02   ^| Dark Green (0A)              ^| 17   ^| Aqua on White (3F)           ^|
+echo  ^| 03   ^| Aqua (03)                    ^| 18   ^| Red on White (4F)            ^|
+echo  ^| 04   ^| Red (0C)                     ^| 19   ^| Purple on Yellow (5E)        ^|
+echo  ^| 05   ^| Purple (0D)                  ^| 20   ^| Yellow on White (6F)         ^|
+echo  ^| 06   ^| Yellow (0E)                  ^| 21   ^| White on Light Red (7C)      ^|
+echo  ^| 07   ^| Gray (08)                    ^| 22   ^| Gray on Black (80)           ^|
+echo  ^| 08   ^| White on Blue (1F)           ^| 23   ^| Light Blue on Black (90)     ^|
+echo  ^| 09   ^| Black on White (F0)          ^| 24   ^| Light Green on Black (A0)    ^|
+echo  ^| 10   ^| Light Blue (09)              ^| 25   ^| Light Aqua on Black (B0)     ^|
+echo  ^| 11   ^| Bright White (0F)            ^| 26   ^| Light Purple on Black (D0)   ^|
+echo  ^| 12   ^| Black on Light Yellow (E0)   ^| 27   ^| Blue on Bright White (F1)    ^|
+echo  ^| 13   ^| Black on Green (02)         ^| 28   ^| Light Red on Bright White (FC)^|
+echo  ^| 14   ^| Black on White (07)          ^| 29   ^| Light Purple on Yellow (6D)  ^|
+echo  ^| 15   ^| Blue on Light Yellow (1E)    ^| 30   ^| Light Yellow on Red (4E)     ^|
+echo  +------+------------------------------+------+------------------------------+
 echo.
 set /p newcolor="%COLOR_PROMPT%"
 
 if /i "!newcolor!"=="M" goto menu
-if "!newcolor!"=="1" set "newcolor=0B" & goto apply_color
-if "!newcolor!"=="2" set "newcolor=0A" & goto apply_color
-if "!newcolor!"=="3" set "newcolor=03" & goto apply_color
-if "!newcolor!"=="4" set "newcolor=0C" & goto apply_color
-if "!newcolor!"=="5" set "newcolor=0D" & goto apply_color
-if "!newcolor!"=="6" set "newcolor=0E" & goto apply_color
-if "!newcolor!"=="7" set "newcolor=08" & goto apply_color
-if "!newcolor!"=="8" set "newcolor=1F" & goto apply_color
-if "!newcolor!"=="9" set "newcolor=F0" & goto apply_color
-if "!newcolor!"=="10" set "newcolor=09" & goto apply_color
-if "!newcolor!"=="11" set "newcolor=0F" & goto apply_color
-if "!newcolor!"=="12" set "newcolor=E0" & goto apply_color
-if "!newcolor!"=="13" set "newcolor=02" & goto apply_color
-if "!newcolor!"=="14" set "newcolor=07" & goto apply_color
-if "!newcolor!"=="15" set "newcolor=1E" & goto apply_color
-if "!newcolor!"=="16" set "newcolor=2F" & goto apply_color
-if "!newcolor!"=="17" set "newcolor=3F" & goto apply_color
-if "!newcolor!"=="18" set "newcolor=4F" & goto apply_color
-if "!newcolor!"=="19" set "newcolor=5E" & goto apply_color
-if "!newcolor!"=="20" set "newcolor=6F" & goto apply_color
-if "!newcolor!"=="21" set "newcolor=7C" & goto apply_color
-if "!newcolor!"=="22" set "newcolor=80" & goto apply_color
-if "!newcolor!"=="23" set "newcolor=90" & goto apply_color
-if "!newcolor!"=="24" set "newcolor=A0" & goto apply_color
-if "!newcolor!"=="25" set "newcolor=B0" & goto apply_color
-if "!newcolor!"=="26" set "newcolor=D0" & goto apply_color
-if "!newcolor!"=="27" set "newcolor=F1" & goto apply_color
-if "!newcolor!"=="28" set "newcolor=FC" & goto apply_color
-if "!newcolor!"=="29" set "newcolor=6D" & goto apply_color
-if "!newcolor!"=="30" set "newcolor=4E" & goto apply_color
+if "!newcolor!"=="1" (set "newcolor=0B" & goto apply_color)
+if "!newcolor!"=="2" (set "newcolor=0A" & goto apply_color)
+if "!newcolor!"=="3" (set "newcolor=03" & goto apply_color)
+if "!newcolor!"=="4" (set "newcolor=0C" & goto apply_color)
+if "!newcolor!"=="5" (set "newcolor=0D" & goto apply_color)
+if "!newcolor!"=="6" (set "newcolor=0E" & goto apply_color)
+if "!newcolor!"=="7" (set "newcolor=08" & goto apply_color)
+if "!newcolor!"=="8" (set "newcolor=1F" & goto apply_color)
+if "!newcolor!"=="9" (set "newcolor=F0" & goto apply_color)
+if "!newcolor!"=="10" (set "newcolor=09" & goto apply_color)
+if "!newcolor!"=="11" (set "newcolor=0F" & goto apply_color)
+if "!newcolor!"=="12" (set "newcolor=E0" & goto apply_color)
+if "!newcolor!"=="13" (set "newcolor=02" & goto apply_color)
+if "!newcolor!"=="14" (set "newcolor=07" & goto apply_color)
+if "!newcolor!"=="15" (set "newcolor=1E" & goto apply_color)
+if "!newcolor!"=="16" (set "newcolor=2F" & goto apply_color)
+if "!newcolor!"=="17" (set "newcolor=3F" & goto apply_color)
+if "!newcolor!"=="18" (set "newcolor=4F" & goto apply_color)
+if "!newcolor!"=="19" (set "newcolor=5E" & goto apply_color)
+if "!newcolor!"=="20" (set "newcolor=6F" & goto apply_color)
+if "!newcolor!"=="21" (set "newcolor=7C" & goto apply_color)
+if "!newcolor!"=="22" (set "newcolor=80" & goto apply_color)
+if "!newcolor!"=="23" (set "newcolor=90" & goto apply_color)
+if "!newcolor!"=="24" (set "newcolor=A0" & goto apply_color)
+if "!newcolor!"=="25" (set "newcolor=B0" & goto apply_color)
+if "!newcolor!"=="26" (set "newcolor=D0" & goto apply_color)
+if "!newcolor!"=="27" (set "newcolor=F1" & goto apply_color)
+if "!newcolor!"=="28" (set "newcolor=FC" & goto apply_color)
+if "!newcolor!"=="29" (set "newcolor=6D" & goto apply_color)
+if "!newcolor!"=="30" (set "newcolor=4E" & goto apply_color)
 
 REM Numeric range check
 echo !newcolor!| findstr /r "^[0-9][0-9]*$" >nul
@@ -298,8 +319,8 @@ if /i "%LANG%"=="tr" (
     set "NO_KEY=N"
 )
 set /p confirm="%PROMPT_CONFIRM_UPGRADE%"
-if /i "%confirm%"=="%YES_KEY%" goto start_upgrade
-if /i "%confirm%"=="%NO_KEY%" goto menu
+if /i "!confirm!"=="%YES_KEY%" goto start_upgrade
+if /i "!confirm!"=="%NO_KEY%" goto menu
 
 echo.
 echo %MSG_YN_INVALID%
@@ -329,10 +350,20 @@ pause
 goto menu
 
 :exclude_apps
-:: Clean temp files and create directory
-set "TEMP_DIR=%TEMP%\winget_temp"
-rd /s /q "%TEMP_DIR%" 2>nul
-mkdir "%TEMP_DIR%" 2>nul
+:: Create a private, uniquely named per-run directory; never remove a
+:: shared or pre-existing path. Bounded so a persistent failure (e.g. full
+:: disk or no permission on %TEMP%) reports an error instead of looping forever.
+set "TEMP_DIR_ATTEMPTS=0"
+:make_temp_dir
+set /a "TEMP_DIR_ATTEMPTS+=1"
+if !TEMP_DIR_ATTEMPTS! gtr 20 (
+    echo.
+    echo %MSG_TEMP_DIR_FAILED%
+    pause
+    goto menu
+)
+set "TEMP_DIR=%TEMP%\DatHex_%RANDOM%_%RANDOM%"
+2>nul md "%TEMP_DIR%" || goto make_temp_dir
 
 echo.
 echo %LISTING_FETCH%
@@ -388,15 +419,16 @@ echo %EXCLUDE_INSTR2%
 echo %EXCLUDE_INSTR3%
 set /p exclude_nums="%PROMPT_EXCLUDE%"
 
-if /i "%exclude_nums%"=="M" (
+if /i "!exclude_nums!"=="M" (
     rd /s /q "%TEMP_DIR%" 2>nul
     goto menu
 )
 
 :: Sanitize raw input FIRST - only digits, spaces and commas are allowed.
-:: This must happen before !exclude_nums! is ever expanded inside any
-:: `for %%n in (%exclude_nums%)` below, to prevent command injection via
-:: metacharacters such as & | ( ) ^ etc.
+:: Checked via delayed expansion (!exclude_nums!) so the value can't break
+:: out of this command line; only after it passes do the `for /f` loops
+:: below expand it, preventing command injection via metacharacters like
+:: & | ( ) ^ etc.
 echo !exclude_nums!| findstr /r "^[0-9, ]*$" >nul
 if not !errorlevel! equ 0 (
     echo.
@@ -408,7 +440,7 @@ if not !errorlevel! equ 0 (
 
 :: Validate input
 set "valid=1"
-for %%n in (%exclude_nums%) do (
+for /f "tokens=1-99 delims= ," %%n in ("!exclude_nums:,= !") do (
     echo %%n| findstr /r "^[0-9][0-9]*$" >nul || set "valid=0"
     if %%n lss 1 set "valid=0"
     if %%n gtr %count% set "valid=0"
@@ -424,7 +456,7 @@ echo %MSG_EXCLUDE_INVALID%
 :: Show summary
 echo.
 echo %EXCLUDED_LIST%
-for %%x in (%exclude_nums%) do (
+for /f "tokens=1-99 delims= ," %%x in ("!exclude_nums:,= !") do (
     findstr /b "%%x -" "%TEMP_DIR%\numbered_list.txt"
 )
 
@@ -432,7 +464,7 @@ echo.
 echo %WILL_UPGRADE_LIST%
 for /L %%i in (1,1,%count%) do (
     set "skip=0"
-    for %%x in (%exclude_nums%) do (
+    for /f "tokens=1-99 delims= ," %%x in ("!exclude_nums:,= !") do (
         if %%i equ %%x set "skip=1"
     )
     if !skip! equ 0 (
@@ -451,15 +483,15 @@ if /i "%LANG%"=="tr" (
     set "MENU_KEY=M"
 )
 set /p confirm="%PROMPT_CONFIRM_EXCLUDE%"
-if /i "%confirm%"=="%MENU_KEY%" (
+if /i "!confirm!"=="%MENU_KEY%" (
     rd /s /q "%TEMP_DIR%" 2>nul
     goto menu
 )
-if /i "%confirm%"=="%NO_KEY%" (
+if /i "!confirm!"=="%NO_KEY%" (
     rd /s /q "%TEMP_DIR%" 2>nul
     goto menu
 )
-if /i "%confirm%"=="%YES_KEY%" goto start_upgrade_exclude
+if /i "!confirm!"=="%YES_KEY%" goto start_upgrade_exclude
 
 echo.
 echo %MSG_YNM_INVALID%
@@ -473,7 +505,7 @@ echo %UPGRADE_EXCL_START%
 :: Upgrade non-excluded apps
 for /L %%i in (1,1,%count%) do (
     set "skip=0"
-    for %%x in (%exclude_nums%) do (
+    for /f "tokens=1-99 delims= ," %%x in ("!exclude_nums:,= !") do (
         if %%i equ %%x set "skip=1"
     )
     if !skip! equ 0 (

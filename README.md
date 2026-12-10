@@ -24,55 +24,40 @@ Windows sistemlerinde yüklü olan tüm uygulamaları `winget` paket yöneticisi
 
 ---
 
-## 💻 Sistem Gereksinimleri
+## 🧩 Kolay Kurulum
 
-1. **Windows 10 veya Windows 11**
-2. **Winget (Windows Paket Yöneticisi):** Windows 10/11 sistemlerde varsayılan olarak yüklü gelir. (Yüklü değilse [App Installer](https://apps.microsoft.com/detail/9nblggh4nns1) üzerinden edinebilirsiniz).
-3. **Yönetici Yetkisi:** Sistem paketlerini güncellemek için gereklidir.
+DatHex, Windows için tek bir batch (`.bat`) aracıdır. Node.js, npm veya `package.json` gerekmez.
 
----
+### ✅ Ön Koşullar
 
-## 🚀 Kurulum ve Çalıştırma
+- Windows 10 veya Windows 11.
+- Winget (`winget` komutu). DatHex bunu başlangıçta kontrol eder; yoksa resmi App Installer sayfasını açar.
+- İnternet bağlantısı. DatHex başlangıçta bağlantıyı kontrol eder.
+- Yönetici yetkisi. DatHex, menüyü açmadan önce yönetici olarak çalıştırıldığını kontrol eder.
+- Depoyu klonlamak için Git. Git yoksa ZIP indirme seçeneğini kullanın.
 
-### ⚡ Tek Satırda Kurulum ve Çalıştırma (Hızlı Başlangıç)
+### 📋 Adım Adım Komutlar
 
-PowerShell pencerenizi **Yönetici Olarak** açıp aşağıdaki komutu yapıştırın:
+1. PowerShell'i açın. Depoyu klonlamak için:
+   ```powershell
+   git clone https://github.com/an1lbayram/DatHex.git
+   Set-Location .\DatHex
+   ```
+   Git kullanmıyorsanız GitHub deposundan **Code > Download ZIP** ile indirin, ZIP'i çıkarın ve PowerShell'de çıkarılan `DatHex` klasörüne geçin.
+2. `DatHex.bat` dosyasının bulunduğu klasörde olduğunuzu doğrulayın:
+   ```powershell
+   Get-Item .\DatHex.bat
+   ```
+
+### ▶️ Çalıştırma
+
+Aynı PowerShell penceresinde aracı yönetici yetkisiyle başlatın:
 
 ```powershell
-git clone https://github.com/an1lbayram/DatHex.git; cd DatHex; Start-Process DatHex.bat -Verb RunAs
+Start-Process -FilePath (Join-Path (Get-Location) 'DatHex.bat') -Verb RunAs
 ```
 
-*(Git kurulu değilse, doğrudan bat dosyasını indirip çalıştırabilirsiniz):*
-```powershell
-Invoke-WebRequest -Uri "https://raw.githubusercontent.com/an1lbayram/DatHex/main/DatHex.bat" -OutFile "DatHex.bat"; Start-Process DatHex.bat -Verb RunAs
-```
-
----
-
-### 📋 Adım Adım Kurulum (Hiç Bilmeyenler İçin)
-
-#### 1️⃣ Projeyi İndirin
-- [GitHub Deposu](https://github.com/an1lbayram/DatHex) sayfasından yeşil **Code** butonuna tıklayıp **Download ZIP** deyin.
-- İndirilen ZIP dosyasını klasöre çıkartın.
-*(Veya terminalden `git clone https://github.com/an1lbayram/DatHex.git` yazın).*
-
-#### 2️⃣ Klasöre Geçin
-Dosyaları çıkarttığınız klasörü açın. İçinde `DatHex.bat` dosyasını göreceksiniz.
-
-#### 3️⃣ Yönetici Olarak Çalıştırın
-- `DatHex.bat` dosyasına **sağ tıklayın**.
-- **"Yönetici olarak çalıştır"** (Run as Administrator) seçeneğine tıklayın.
-- Çıkan Windows onay penceresine **Evet** deyin.
-
-#### 4️⃣ Dili Seçin ve Kullanmaya Başlayın
-Uygulama açıldığında:
-1. Dil tercihinizi seçin (`1` - Türkçe, `2` - English).
-2. Menüden yapmak istediğiniz işlemi seçin:
-   - `[1]` Tüm uygulamaları güncelle
-   - `[2]` Güncellenebilir uygulamaları listele
-   - `[3]` CLI rengini değiştir
-   - `[4]` Belirli uygulamaları hariç tut
-   - `[5]` Çıkış
+UAC isteminde **Evet** deyin. Dil seçimi ekranında `[1]` English veya `[2]` Türkçe seçin; ardından `[1]` tüm uygulamaları güncelleme, `[2]` güncellenebilirleri listeleme, `[3]` renk değiştirme, `[4]` uygulamaları güncellemeden hariç tutma veya `[5]` çıkış seçeneğini kullanın. Güncelleme seçenekleri sistemdeki uygulamalara etki eder.
 
 ---
 
